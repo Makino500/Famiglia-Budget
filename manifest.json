@@ -2,7 +2,7 @@
 {
   "id": "./",
   "name": "Famiglia Budget",
-  "short_name": "Budget",
+  "short_name": "Nostre Spese",
   "description": "Gestisci le spese familiari mese per mese",
   "lang": "it-IT",
   "start_url": "./",
