@@ -1,0 +1,22 @@
+
+{
+  "id": "./",
+  "name": "Famiglia Budget",
+  "short_name": "Budget",
+  "description": "Gestisci le spese familiari mese per mese",
+  "lang": "it-IT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f5",
+  "theme_color": "#16784b",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
