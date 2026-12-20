@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16784b">
+<meta name="description" content="Gestisci il budget e le spese familiari mese per mese.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+
+<title>Famiglia Budget</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17231d;--muted:#718078;--line:#e5ebe7;--green:#16784b;--green2:#e8f4ed;--red:#bd4545;--shadow:0 8px 28px rgba(24,52,37,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:#dff0e5;color:var(--green);display:grid;place-items:center;font-size:23px}
+h1{font-size:23px;line-height:1.15;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.monthbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.monthbar label{font-size:12px;color:var(--muted);font-weight:650;display:block;margin-bottom:5px}
+input,button{font:inherit}input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);min-width:0;width:100%;outline:none}
+input:focus{border-color:#69a985;box-shadow:0 0 0 3px #16784b18}
+.monthfield{width:190px}.budgetfield{width:220px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}
+.stat.highlight{background:var(--green2);border-color:#d6eadc}
+.stat .label{font-size:11px;letter-spacing:.055em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.stat .value{font-size:clamp(21px,3vw,29px);font-weight:750;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+.negative{color:var(--red)}.positive{color:var(--green)}
+.progressbox{margin:18px 0 4px}.progresshead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}
+.track{height:9px;background:#edf1ee;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}.fill.over{background:var(--red)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 12px}
+h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted);background:#f0f3f1;padding:5px 9px;border-radius:20px}
+.formgrid{display:grid;grid-template-columns:1.4fr .8fr .8fr auto;gap:10px;align-items:end}
+.field label{font-size:12px;color:var(--muted);font-weight:650;display:block;margin:0 0 6px}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.98)}.primary{background:var(--green);color:white}.secondary{background:#edf3ef;color:#27543d}.danger{background:#fff0f0;color:var(--red);padding:7px 10px;font-size:12px}
+.list{margin-top:12px}.expense{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line)}
+.expense:last-child{border-bottom:0}.expense-name{font-weight:650}.expense-date{font-size:12px;color:var(--muted);margin-top:3px}
+.amount{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;padding:34px 12px;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:5px}
+.actions{display:flex;gap:8px;align-items:center}.iconbtn{background:#f1f4f2;color:#506158;padding:7px 9px;font-size:12px}
+.footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:16px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.notice{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:680px){.wrap{padding:20px 13px 40px}header{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}.stat:first-child{grid-column:1/-1}.formgrid{grid-template-columns:1fr 1fr}.formgrid .wide{grid-column:1/-1}.formgrid button{grid-column:1/-1}.budgetfield{width:100%;flex:1}.monthfield{flex:1;width:150px}.panel{padding:15px}.expense{grid-template-columns:1fr auto}.expense .actions{grid-column:1/-1;justify-content:flex-end}.amount{align-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">↗</div><div><h1>Famiglia Budget</h1><div class="sub">Le spese di casa, sotto controllo.</div></div></div>
+  <button class="secondary" id="exportBtn" type="button">Esporta CSV ↓</button>
+</header>
+
+<div class="monthbar">
+  <div class="monthfield"><label for="month">MESE</label><input id="month" type="month"></div>
+  <div class="budgetfield"><label for="budget">DISPONIBILITÀ INIZIALE (€)</label><input id="budget" type="number" min="0" step="0.01" placeholder="Es. 3000"></div>
+</div>
+
+<section class="stats">
+  <div class="stat highlight"><div class="label">Disponibilità residua</div><div class="value positive" id="remaining">€ 0,00</div></div>
+  <div class="stat"><div class="label">Disponibilità iniziale</div><div class="value" id="initial">€ 0,00</div></div>
+  <div class="stat"><div class="label">Totale spese</div><div class="value" id="spent">€ 0,00</div></div>
+</section>
+<div class="progressbox">
+  <div class="progresshead"><span>Budget utilizzato</span><strong id="percent">0%</strong></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+</div>
+
+<section class="panel" style="margin-top:22px">
+  <div class="sectionhead" style="margin-top:0"><h2>Aggiungi una spesa</h2></div>
+  <form id="expenseForm" class="formgrid">
+    <div class="field wide"><label for="description">DESCRIZIONE</label><input id="description" maxlength="90" placeholder="Es. Spesa supermercato" required></div>
+    <div class="field"><label for="date">DATA</label><input id="date" type="date" required></div>
+    <div class="field"><label for="amount">IMPORTO (€)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+    <button class="primary" type="submit">＋ Aggiungi</button>
+  </form>
+  <div class="sectionhead"><h2>Elenco spese</h2><span class="count" id="count">0 movimenti</span></div>
+  <div class="list" id="expenses"></div>
+  <div class="footer"><span>Il residuo si aggiorna automaticamente.</span><button class="secondary" id="clearMonth" type="button">Azzera spese del mese</button></div>
+  <div class="notice">I dati vengono salvati in questo browser sul dispositivo in uso. Per conservarli su più dispositivi serve una versione con archivio online.</div>
+</section>
+</div>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const storeKey = 'famiglia-budget-v1';
+ const today = new Date();
+ const monthString = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+ let db = {};
+ try { db = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { db = {}; }
+ $('month').value = monthString(today);
+ $('date').value = today.toISOString().slice(0,10);
+ const euro = n => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n);
+ const currentKey = () => $('month').value || monthString(today);
+ const dataFor = key => db[key] || (db[key] = {budget:'',expenses:[]});
+ const save = () => localStorage.setItem(storeKey, JSON.stringify(db));
+ const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){
+   const key=currentKey(), data=dataFor(key);
+   if($('budget').value !== String(data.budget ?? '')) $('budget').value=data.budget ?? '';
+   const total=data.expenses.reduce((s,e)=>s+Number(e.amount),0);
+   const initial=Number(data.budget)||0, remaining=initial-total;
+   $('initial').textContent=euro(initial); $('spent').textContent=euro(total); $('remaining').textContent=euro(remaining);
+   $('remaining').className='value '+(remaining<0?'negative':'positive');
+   const pct=initial>0?Math.round(total/initial*100):0;
+   $('percent').textContent=pct+'%'; $('progress').style.width=Math.min(100,Math.max(0,pct))+'%';
+   $('progress').classList.toggle('over',remaining<0);
+   $('count').textContent=data.expenses.length+' '+(data.expenses.length===1?'movimento':'movimenti');
+   const sorted=[...data.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+   $('expenses').innerHTML=sorted.length?sorted.map(e=>`
+    <div class="expense">
+      <div><div class="expense-name">${escapeHtml(e.description)}</div><div class="expense-date">${new Date(e.date+'T12:00:00').toLocaleDateString('it-IT')}</div></div>
+      <div class="amount">${euro(Number(e.amount))}</div>
+      <div class="actions"><button class="iconbtn" data-edit="${e.id}" type="button">Modifica</button><button class="danger" data-delete="${e.id}" type="button">Elimina</button></div>
+    </div>`).join(''):'<div class="empty"><strong>Nessuna spesa inserita</strong>Le spese che aggiungi compariranno qui.</div>';
+ }
+ $('month').addEventListener('change',render);
+ $('budget').addEventListener('input',()=>{dataFor(currentKey()).budget=$('budget').value;save();render();});
+ $('expenseForm').addEventListener('submit',e=>{
+   e.preventDefault();
+   const description=$('description').value.trim(), amount=Number($('amount').value), date=$('date').value;
+   if(!description||!date||!Number.isFinite(amount)||amount<=0)return;
+   const data=dataFor(currentKey());
+   data.expenses.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),description,amount:Math.round(amount*100)/100,date,created:Date.now()});
+   save();$('description').value='';$('amount').value='';render();
+ });
+ $('expenses').addEventListener('click',e=>{
+   const del=e.target.closest('[data-delete]'), edit=e.target.closest('[data-edit]'), data=dataFor(currentKey());
+   if(del){if(confirm('Vuoi eliminare questa spesa?')){data.expenses=data.expenses.filter(x=>x.id!==del.dataset.delete);save();render();}}
+   if(edit){const item=data.expenses.find(x=>x.id===edit.dataset.edit);if(!item)return;
+     const description=prompt('Descrizione',item.description);if(description===null)return;
+     const amount=prompt('Importo in euro',item.amount);if(amount===null)return;
+     const value=Number(amount.replace(',','.'));if(!description.trim()||!Number.isFinite(value)||value<=0){alert('Inserisci una descrizione e un importo validi.');return;}
+     item.description=description.trim();item.amount=Math.round(value*100)/100;save();render();
+   }
+ });
+ $('clearMonth').addEventListener('click',()=>{const d=dataFor(currentKey());if(confirm('Eliminare tutte le spese di questo mese? La disponibilità iniziale resterà invariata.')){d.expenses=[];save();render();}});
+ $('exportBtn').addEventListener('click',()=>{
+   const key=currentKey(),d=dataFor(key),rows=[['Data','Descrizione','Importo'],...d.expenses.map(x=>[x.date,x.description,String(x.amount).replace('.',',')])];
+   const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='spese-'+key+'.csv';a.click();URL.revokeObjectURL(url);
+ });
+ render();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err =>
+      console.error("Registrazione offline non riuscita:", err)
+    );
+  });
+}
+</script>
+</body>
+</html>
