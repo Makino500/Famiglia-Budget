@@ -147,7 +147,51 @@ button:active{transform:scale(.98)}.primary{background:var(--green);color:white}
    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download='spese-'+key+'.csv';a.click();URL.revokeObjectURL(url);
  });
- render();
+$('receiptBtn').addEventListener('click', () => {
+  $('receiptFile').click();
+});
+
+$('receiptFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    if (!window.Tesseract) {
+      alert('Libreria OCR non disponibile. Controlla Internet.');
+      return;
+    }
+
+    alert('Sto leggendo lo scontrino. Attendi qualche secondo.');
+
+    const result = await Tesseract.recognize(file, 'ita');
+    const lines = result.data.text.split('\n');
+
+    const keywords = /totale|da pagare|importo totale|tot\.|tot eur/i;
+    let amount = '';
+
+    for (const line of lines) {
+      if (keywords.test(line)) {
+        const matches = line.match(/\d+(?:[.,]\d{2})/g);
+        if (matches) amount = matches[matches.length - 1];
+      }
+    }
+
+    if (!amount) {
+      alert('Non ho trovato il totale. Inseriscilo manualmente.');
+    } else {
+      $('amount').value = amount.replace(',', '.');
+      if (!$('description').value.trim()) {
+        $('description').value = 'Scontrino';
+      }
+      alert('Totale riconosciuto: ' + amount + ' €. Controlla prima di aggiungere.');
+    }
+  } catch (error) {
+    alert('Errore nella lettura. Riprova con una foto più nitida.');
+  }
+
+  e.target.value = '';
+});
+  render();
 })();
 </script>
 <script>
