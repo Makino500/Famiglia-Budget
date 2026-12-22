@@ -164,6 +164,7 @@ $('receiptFile').addEventListener('change', async e => {
     alert('Sto leggendo lo scontrino. Attendi qualche secondo.');
 
     const result = await Tesseract.recognize(file, 'ita');
+    alert(result.data.text);
     const lines = result.data.text
   .toUpperCase()
   .split('\n')
