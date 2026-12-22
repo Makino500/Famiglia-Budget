@@ -164,17 +164,28 @@ $('receiptFile').addEventListener('change', async e => {
     alert('Sto leggendo lo scontrino. Attendi qualche secondo.');
 
     const result = await Tesseract.recognize(file, 'ita');
-    const lines = result.data.text.split('\n');
+    const lines = result.data.text
+  .toUpperCase()
+  .split('\n')
+  .map(line => line.trim());
 
-    const keywords = /totale|da pagare|importo totale|tot\.|tot eur/i;
-    let amount = '';
+const keywords = /TOTALE COMPLESSIVO|IMPORTO PAGATO|DA PAGARE|TOTALE/i;
+let amount = '';
 
-    for (const line of lines) {
-      if (keywords.test(line)) {
-        const matches = line.match(/\d+(?:[.,]\d{2})/g);
-        if (matches) amount = matches[matches.length - 1];
+for (let i = 0; i < lines.length; i++) {
+  if (keywords.test(lines[i])) {
+    for (let j = i; j <= Math.min(i + 2, lines.length - 1); j++) {
+      const matches = [...lines[j].matchAll(/(\d{1,4})\s*[,.]\s*(\d{2})/g)];
+
+      if (matches.length) {
+        const m = matches[matches.length - 1];
+        amount = m[1] + ',' + m[2];
+        break;
       }
     }
+    if (amount) break;
+  }
+}
 
     if (!amount) {
       alert('Non ho trovato il totale. Inseriscilo manualmente.');
