@@ -75,6 +75,8 @@ button:active{transform:scale(.98)}.primary{background:var(--green);color:white}
     <div class="field wide"><label for="description">DESCRIZIONE</label><input id="description" maxlength="90" placeholder="Es. Spesa supermercato" required></div>
     <div class="field"><label for="date">DATA</label><input id="date" type="date" required></div>
     <div class="field"><label for="amount">IMPORTO (€)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+    <button class="secondary" type="button" id="receiptBtn">📷 Leggi scontrino</button>
+    <input id="receiptFile" type="file" accept="image/*" capture="environment" hidden>
     <button class="primary" type="submit">＋ Aggiungi</button>
   </form>
   <div class="sectionhead"><h2>Elenco spese</h2><span class="count" id="count">0 movimenti</span></div>
